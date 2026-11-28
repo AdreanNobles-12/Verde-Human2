@@ -1,20 +1,38 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Models;
 
-use App\Models\Plan;
-use Illuminate\View\View;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class PlanController extends Controller
+class Plan extends Model
 {
-    public function index(): View
-    {
-        $planes = Plan::query()
-            ->with('tipoPlan')
-            ->where('disponibilidad', true)
-            ->orderBy('codigo_plan')
-            ->get();
+    protected $table = 'plan';
+    protected $primaryKey = 'codigo_plan';
+    public $timestamps = false;
 
-        return view('planes.index', compact('planes'));
+    protected $fillable = [
+        'descripcion',
+        'precio',
+        'cupos',
+        'estado',
+        'disponibilidad',
+        'observacion',
+        'recomendacion',
+        'id_documento',
+        'id_tipo_plan',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'disponibilidad' => 'boolean',
+            'precio' => 'decimal:2',
+        ];
+    }
+
+    public function tipoPlan(): BelongsTo
+    {
+        return $this->belongsTo(TipoPlan::class, 'id_tipo_plan', 'id_tipo_plan');
     }
 }
